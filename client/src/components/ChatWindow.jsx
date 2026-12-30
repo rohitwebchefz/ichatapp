@@ -50,6 +50,7 @@ export default function ChatWindow({ me, selected, messages, onSend, onTyping, i
         </div>
       </div>
 
+{/* comment */}
       {/* image/video load hone ke baad bhi neeche scroll ho */}
       <div className="messages" onLoadCapture={scrollToBottom} onLoadedMetadataCapture={scrollToBottom}>
         {messages.map((m) => (
