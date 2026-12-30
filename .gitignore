@@ -31,3 +31,6 @@ Thumbs.db
 
 # Prisma generated local artifacts
 **/generated/
+
+# User uploaded files
+server/uploads/
