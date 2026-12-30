@@ -5,13 +5,13 @@
 
 */
 -- DropForeignKey
-ALTER TABLE `message` DROP FOREIGN KEY `Message_senderId_fkey`;
+ALTER TABLE `Message` DROP FOREIGN KEY `Message_senderId_fkey`;
 
 -- DropIndex
-DROP INDEX `Message_senderId_fkey` ON `message`;
+DROP INDEX `Message_senderId_fkey` ON `Message`;
 
 -- AlterTable
-ALTER TABLE `message` ADD COLUMN `receiverId` INTEGER NOT NULL;
+ALTER TABLE `Message` ADD COLUMN `receiverId` INTEGER NOT NULL;
 
 -- CreateIndex
 CREATE INDEX `Message_senderId_receiverId_idx` ON `Message`(`senderId`, `receiverId`);

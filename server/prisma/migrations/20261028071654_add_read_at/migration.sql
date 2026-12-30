@@ -1,2 +1,2 @@
 -- AlterTable
-ALTER TABLE `message` ADD COLUMN `readAt` DATETIME(3) NULL;
+ALTER TABLE `Message` ADD COLUMN `readAt` DATETIME(3) NULL;
