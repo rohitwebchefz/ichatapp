@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum OtpType {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+enum FriendStatus {
+  PENDING
+  ACCEPTED
+}
+
+model User {
+  id               Int             @id @default(autoincrement())
+  username         String          @unique
+  email            String          @unique
+  password         String
+  emailVerified    Boolean         @default(false)
+  createdAt        DateTime        @default(now())
+  deletedAt        DateTime?
+  phoneNumber      String?         @db.VarChar(20)
+  avatar           String?
+  blocksMade       Block[] @relation("BlocksMade")
+  blocksReceived   Block[] @relation("BlocksReceived")
+  sentMessages     Message[]       @relation("SentMessages")
+  receivedMessages Message[]       @relation("ReceivedMessages")
+  sentRequests     FriendRequest[] @relation("SentRequests")
+  receivedRequests FriendRequest[] @relation("ReceivedRequests")
+  otps             Otp[]
+}
+
+model Otp {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      OtpType
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([userId, type])
+}
+
+
+model Block {
+  id        Int      @id @default(autoincrement())
+  blockerId Int
+  blockedId Int
+  createdAt DateTime @default(now())
+
+  blocker User @relation("BlocksMade", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("BlocksReceived", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+model Message {
+  id         Int       @id @default(autoincrement())
+  content    String    @db.Text
+  createdAt  DateTime  @default(now())
+  readAt     DateTime?
+
+  senderId   Int?
+  receiverId Int?
+  mediaUrl   String?
+  mediaType  String?   @db.VarChar(50)
+  sender     User?     @relation("SentMessages", fields: [senderId], references: [id], onDelete: SetNull)
+  receiver   User?     @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: SetNull)
+
+  @@index([senderId, receiverId])
+  @@index([receiverId, senderId])
+}
+
+model FriendRequest {
+  id         Int          @id @default(autoincrement())
+  pairKey    String       @unique // "3:7", duplicate request rokne ke liye
+  senderId   Int
+  receiverId Int
+  status     FriendStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+
+  sender     User         @relation("SentRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver   User         @relation("ReceivedRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([senderId])
+  @@index([receiverId, status])
+}
+
+model Listing {
+  id       Int    @id @default(autoincrement())
+  title    String
+  price    Int
+  lat      Float
+  lng      Float
+  image    String
+  location String
+
+  @@index([lat, lng])
+}
