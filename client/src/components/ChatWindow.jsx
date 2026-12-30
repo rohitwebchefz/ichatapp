@@ -58,7 +58,7 @@ export default function ChatWindow({ me, selected, messages, onSend, onTyping, i
             <MessageMedia msg={m} />
             {m.content}
             <span className="time">
-              {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+              {/* {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} */}
             </span>
           </div>
         ))}
