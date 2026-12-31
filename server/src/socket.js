@@ -108,6 +108,37 @@ export function initSocket(httpServer) {
       }
     });
 
+
+
+    // ---- video call signaling ----
+    socket.on("call:offer", async ({ to, offer } = {}) => {
+      try {
+        const id = Number(to);
+        if (!Number.isInteger(id) || id === me || !(await areFriends(me, id))) {
+          return socket.emit("call:end", { from: id });
+        }
+        if (!online.has(id)) return socket.emit("call:end", { from: id });
+
+        socket.to(`user:${id}`).emit("call:offer", { from: me, offer });
+      } catch (err) {
+        console.error(err);
+      }
+    });
+
+    socket.on("call:answer", ({ to, answer } = {}) => {
+      socket.to(`user:${Number(to)}`).emit("call:answer", { from: me, answer });
+      socket.to(`user:${me}`).emit("call:handled"); // stop ringing in my other tabs
+    });
+
+    socket.on("call:ice", ({ to, candidate } = {}) => {
+      socket.to(`user:${Number(to)}`).emit("call:ice", { from: me, candidate });
+    });
+
+    socket.on("call:end", ({ to } = {}) => {
+      socket.to(`user:${Number(to)}`).emit("call:end", { from: me });
+      socket.to(`user:${me}`).emit("call:handled");
+    });
+
     socket.on("disconnect", () => {
       const left = (online.get(me) || 1) - 1;
       if (left <= 0) {
