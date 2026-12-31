@@ -97,10 +97,6 @@ body {
 .header-status { font-size: 12px; font-weight: normal; color: #888; }
 .header-status.on { color: #16a34a; }
 
-
-
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
-
 :root {
   --primary: #6366f1;
   --grad: linear-gradient(135deg, #6366f1, #8b5cf6);
