@@ -5,11 +5,14 @@ import api from "../api";
 import { createSocket } from "../socket";
 import UserList from "../components/UserList";
 import ChatWindow from "../components/ChatWindow";
+import VideoCall from "../components/VideoCall";
 
 export default function Chat() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  const [socket, setSocket] = useState(null);
+  const callRef = useRef(null);
   const [users, setUsers] = useState([]);
   const [selected, setSelected] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -35,7 +38,7 @@ export default function Chat() {
   useEffect(() => {
     const socket = createSocket(localStorage.getItem("token"));
     socketRef.current = socket;
-
+    setSocket(socket); // add this line
     socket.on("connect", () => setConnected(true));
     socket.on("disconnect", () => setConnected(false));
     socket.on("connect_error", (err) => console.log("Socket error:", err.message));
@@ -165,7 +168,17 @@ useEffect(() => {
         />
       </aside>
 
-      <main className="chat-main">
+      <main className="chat-main" style={{ position: "relative" }}>
+        {activeUser?.friendStatus === "friends" && (
+          <button
+            onClick={() => callRef.current.startCall(activeUser.id)}
+            disabled={!connected || !onlineIds.includes(activeUser.id)}
+            style={{ position: "absolute", top: 12, right: 12, zIndex: 5 }}
+          >
+            📹 Video call
+          </button>
+        )}
+
         <ChatWindow
           me={user}
           selected={activeUser}
@@ -176,6 +189,7 @@ useEffect(() => {
           isTyping={selected ? !!typing[selected.id] : false}
         />
       </main>
+      <VideoCall ref={callRef} socket={socket} />
     </div>
   );
 }
